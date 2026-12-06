@@ -55,7 +55,6 @@ _REQ_KEYS_DEP_CCNO: Final[tuple[str, ...]] = (
 
 @final
 class DepositStatus(str, Enum):
-    unk = "unknown"
     # not available
     pri = "private"
     dea = "dead"
