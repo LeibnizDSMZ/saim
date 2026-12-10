@@ -102,6 +102,24 @@ def _request_lpsn_org(
     return []
 
 
+def _correct_name_id(con: LpsnOrgC, /) -> int:
+    if con.lpsn_correct_name_id is None or con.lpsn_correct_name_id < 1:
+        return con.id
+    return con.lpsn_correct_name_id
+
+
+def _filter_candidates(candidates: list[LpsnOrgC], /) -> list[LpsnOrgC]:
+    preferred: dict[tuple[str, int], LpsnOrgC] = {}
+    for con in candidates:
+        key = (con.full_name, _correct_name_id(con))
+        current = preferred.get(key)
+        if current is None or (
+            con.is_legitimate is True and current.is_legitimate is not True
+        ):
+            preferred[key] = con
+    return list(preferred.values())
+
+
 def _get_lpsn_correct_name(
     con: LpsnOrgC,
     session: CachedSession,
@@ -109,17 +127,11 @@ def _get_lpsn_correct_name(
     last_req: Callable[[float], float],
     /,
 ) -> list[tuple[str, int]]:
-    if (
-        con.lpsn_correct_name_id is None
-        or con.lpsn_correct_name_id < 1
-        or con.id == con.lpsn_correct_name_id
-    ):
+    if (correct_id := _correct_name_id(con)) == con.id:
         return [(con.full_name, con.id)]
     return [
         (con.full_name, con.id)
-        for con in _request_lpsn_org(
-            con.lpsn_correct_name_id, session, lpsn_cred, last_req
-        )
+        for con in _request_lpsn_org(correct_id, session, lpsn_cred, last_req)
         if con.id > 0
     ]
 
@@ -207,11 +219,16 @@ class LpsnTaxReq:
         result = []
         if len(name_id) > 0:
             result = [
-                (name, lid)
-                for name, lid in name_id
-                if lid > 0
-                for res in self.__get_org_cache(lid)
-                if res.full_name == name
+                (name, res.id)
+                for res in _filter_candidates(
+                    [
+                        res
+                        for _, lid in name_id
+                        if lid > 0
+                        for res in self.__get_org_cache(lid)
+                        if res.full_name == name
+                    ]
+                )
             ]
             self.__ca_name[name] = result
         return result

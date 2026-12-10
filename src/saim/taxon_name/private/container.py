@@ -50,6 +50,7 @@ class LpsnOrgC(BaseModel):
     full_name: Annotated[str, Field(min_length=1)]
     category: Annotated[str, Field(min_length=1)]
     lpsn_correct_name_id: int | None = None
+    is_legitimate: bool | None = None
     lpsn_parent_id: int | None = None
     type_strain_names: list[Annotated[str, Field(min_length=1)]] = Field(
         default_factory=list
