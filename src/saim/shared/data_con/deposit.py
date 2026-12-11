@@ -137,8 +137,8 @@ class _DepCore(BaseModel):
         dict_res = self.model_dump(
             mode="python",
             include={
-                "depositId",
-                "taxonName",
+                "deposit_id",
+                "taxon_name",
             },
             by_alias=True,
         )
