@@ -375,7 +375,7 @@ class NcbiTaxReq:
     def get_kingdom(self, ncbi_id: int, /) -> str:
         if ncbi_id < 1 or (kin_id := self.__con.kingdom.get(ncbi_id, None)) is None:
             return ""
-        return self.__con.id_2_name.get(kin_id, "").upper()
+        return self.__con.id_2_name.get(kin_id, "")
 
     @_patch_ncbi_id
     def get_genus(self, ncbi_id: int, /) -> str:
@@ -384,7 +384,7 @@ class NcbiTaxReq:
         genus_id = self.__con.genus.get(ncbi_id, None)
         if genus_id is None:
             return ""
-        return self.__con.id_2_name.get(genus_id, "").upper()
+        return self.__con.id_2_name.get(genus_id, "")
 
     @_patch_ncbi_id
     def get_species(self, ncbi_id: int, /) -> str:
@@ -393,7 +393,7 @@ class NcbiTaxReq:
         species_id = self.__con.species.get(ncbi_id, None)
         if species_id is None:
             return ""
-        return self.__con.id_2_name.get(species_id, "").upper()
+        return self.__con.id_2_name.get(species_id, "")
 
     def get_all_species(self) -> Iterable[tuple[int, tuple[str, ...]]]:
         all_spe = _create_all_correct_names(

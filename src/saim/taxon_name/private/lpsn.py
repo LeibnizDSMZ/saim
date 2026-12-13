@@ -264,7 +264,7 @@ class LpsnTaxReq:
         if current_rank == rank:
             org_data = self.__get_org_cache(lpsn_id)
             if len(org_data) > 0:
-                return org_data[0].full_name.upper()
+                return org_data[0].full_name
 
         org_data = self.__get_org_cache(lpsn_id)
         for res in org_data:
@@ -281,7 +281,7 @@ class LpsnTaxReq:
         return self.__get_rank_name(lpsn_id, GBIFRanksE.spe)
 
     def get_domain(self, lpsn_id: int, /) -> DomainE:
-        domain_name = self.__get_rank_name(lpsn_id, GBIFRanksE.dom)
+        domain_name = self.__get_rank_name(lpsn_id, GBIFRanksE.dom).upper()
         if not is_domain(domain_name):
             return DomainE.unk
         return parse_domain(domain_name)

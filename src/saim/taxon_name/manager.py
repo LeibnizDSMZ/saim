@@ -64,17 +64,23 @@ def _verify_date[**P, T](
     return wrap
 
 
+def _cmp_key(name: str, /) -> str:
+    return name.casefold()
+
+
 def _fill_con[K, T, V](
     container: dict[K, T],
     results: list[tuple[K, V]],
     fill: Callable[[T, V], None],
     create: Callable[[K], T],
+    norm: Callable[[K], K] | None = None,
     /,
 ) -> None:
     for key, nid in results:
-        if key not in container:
-            container[key] = create(key)
-        fill(container[key], nid)
+        n_key = key if norm is None else norm(key)
+        if n_key not in container:
+            container[n_key] = create(key)
+        fill(container[n_key], nid)
 
 
 _FIRST_WORD: Final[Pattern[str]] = re.compile(r"^([A-Z][a-z]+).*$")
@@ -213,8 +219,8 @@ class TaxonManager:
 
         ncbi = self._ncbi.get_correct_name(cl_name, ncbi_id)
         lpsn = self.__lpsn.get_correct_name(cl_name, lpsn_id)
-        _fill_con(cor_names, ncbi, lambda con, nid: con.ncbi.add(nid), fun)
-        _fill_con(cor_names, lpsn, lambda con, lid: con.lpsn.add(lid), fun)
+        _fill_con(cor_names, ncbi, lambda con, nid: con.ncbi.add(nid), fun, _cmp_key)
+        _fill_con(cor_names, lpsn, lambda con, lid: con.lpsn.add(lid), fun, _cmp_key)
         return [cor_nam for cor_nam in cor_names.values()]
 
     def __cr_lpsn_id[T, L](
@@ -316,8 +322,8 @@ class TaxonManager:
         lpsn: list[tuple[str, int]] = self.__cr_lpsn_id(
             cl_name, lpsn_id, self.__lpsn.get_genus, _string_not_empty
         )
-        _fill_con(genus, ncbi, lambda con, nid: con.ncbi.add(nid), fun)
-        _fill_con(genus, lpsn, lambda con, lid: con.lpsn.add(lid), fun)
+        _fill_con(genus, ncbi, lambda con, nid: con.ncbi.add(nid), fun, _cmp_key)
+        _fill_con(genus, lpsn, lambda con, lid: con.lpsn.add(lid), fun, _cmp_key)
         if len(genus) > 0:
             return [gen for gen in genus.values() if _keep_ids(ncbi_id, lpsn_id, gen)]
         return []
@@ -338,8 +344,8 @@ class TaxonManager:
         lpsn: list[tuple[str, int]] = self.__cr_lpsn_id(
             cl_name, lpsn_id, self.__lpsn.get_species, _string_not_empty
         )
-        _fill_con(species, ncbi, lambda con, nid: con.ncbi.add(nid), fun)
-        _fill_con(species, lpsn, lambda con, lid: con.lpsn.add(lid), fun)
+        _fill_con(species, ncbi, lambda con, nid: con.ncbi.add(nid), fun, _cmp_key)
+        _fill_con(species, lpsn, lambda con, lid: con.lpsn.add(lid), fun, _cmp_key)
         if len(species) > 0:
             return [spe for spe in species.values() if _keep_ids(ncbi_id, lpsn_id, spe)]
         return []
@@ -420,11 +426,11 @@ class TaxonManager:
             patched_ncbi = pa_int(self.patch_ncbi_id(ov_tax.ncbi))
             for cr_name in self.get_correct_name(ov_tax.name, patched_ncbi, patched_lpsn):
                 main_genus.update(
-                    gen.genus
+                    _cmp_key(gen.genus)
                     for gen in self.get_genus(cr_name.name, patched_ncbi, patched_lpsn)
                 )
                 main_species.update(
-                    spe.species
+                    _cmp_key(spe.species)
                     for spe in self.get_species(cr_name.name, patched_ncbi, patched_lpsn)
                 )
                 main_domain.update(
@@ -442,10 +448,12 @@ class TaxonManager:
         if len(cr_nam) == 0:
             return TaxonOV(fail=True)
         main_species: set[str] = set(
-            spe.species for cnam in cr_nam for spe in self.get_species(cnam.name)
+            _cmp_key(spe.species)
+            for cnam in cr_nam
+            for spe in self.get_species(cnam.name)
         )
         main_genus: set[str] = set(
-            gen.genus for cnam in cr_nam for gen in self.get_genus(cnam.name)
+            _cmp_key(gen.genus) for cnam in cr_nam for gen in self.get_genus(cnam.name)
         )
         main_domain: set[DomainKnownL] = set(
             dom.domain for cnam in cr_nam for dom in self.get_domain(cnam.name)
