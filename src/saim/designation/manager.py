@@ -54,9 +54,19 @@ class AcronymManager:
         "_ca_req",
         "_ca_req_all",
         "_exp_days",
+        "_initialized",
         "_start",
     )
     __instance: Self | None = None
+    _initialized: bool
+
+    def __new__(cls, *_args: int | str) -> Self:
+        if cls.__instance is not None:
+            return cls.__instance
+        self = super().__new__(cls)
+        self._initialized = False
+        cls.__instance = self
+        return self
 
     def __init__(
         self,
@@ -64,20 +74,16 @@ class AcronymManager:
         limit: int = 1_000,
         /,
     ) -> None:
-        self.__version = version
-        self._exp_days = 60
-        self._start = datetime.now()
-        self._ca_brc = create_brc_con(self.version)
-        self._ca_req: dict[str, tuple[str, str, str, str, str, str]] = {}
-        self._ca_req_all: dict[str, list[tuple[str, str, str, str, str, str]]] = {}
-        self.__limit = limit
-        super().__init__()
-
-    def __new__(cls, *_args: int | str) -> Self:
-        if cls.__instance is not None:
-            return cls.__instance
-        cls.__instance = super().__new__(cls)
-        return cls.__instance
+        if not self._initialized:
+            self.__version = version
+            self._exp_days = 60
+            self._start = datetime.now()
+            self._ca_brc = create_brc_con(self.version)
+            self._ca_req: dict[str, tuple[str, str, str, str, str, str]] = {}
+            self._ca_req_all: dict[str, list[tuple[str, str, str, str, str, str]]] = {}
+            self.__limit = limit
+            self._initialized = True
+            super().__init__()
 
     def get_brc_by_id(self, brc_id: int, /) -> AcrDbEntry | None:
         return self._ca_brc.cc_db.get(brc_id, None)

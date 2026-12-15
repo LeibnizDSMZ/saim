@@ -135,28 +135,34 @@ class TaxonManager:
         "__lpsn",
         "__wir",
         "_exp_days",
+        "_initialized",
         "_ncbi",
         "_nid_sg",
         "_radix_sg",
         "_start",
     )
     __instance: Self | None = None
-
-    def __init__(self, work_dir: Path, lpsn_conf: LPSNConf, /) -> None:
-        self.__wir = work_dir
-        self._exp_days = 60
-        self._start = datetime.now()
-        self.__gbif, self._ncbi, self.__lpsn = self.__create_session(lpsn_conf)
-        self._radix_sg: None | RadixTree[int] = None
-        self._nid_sg: None | dict[int, str] = None
-        self.__jump = 0
-        super().__init__()
+    _initialized: bool
 
     def __new__(cls, *_args: Path | LPSNConf) -> Self:
         if cls.__instance is not None:
             return cls.__instance
-        cls.__instance = super().__new__(cls)
-        return cls.__instance
+        self = super().__new__(cls)
+        self._initialized = False
+        cls.__instance = self
+        return self
+
+    def __init__(self, work_dir: Path, lpsn_conf: LPSNConf, /) -> None:
+        if not self._initialized:
+            self.__wir = work_dir
+            self._exp_days = 60
+            self._start = datetime.now()
+            self.__gbif, self._ncbi, self.__lpsn = self.__create_session(lpsn_conf)
+            self._radix_sg: None | RadixTree[int] = None
+            self._nid_sg: None | dict[int, str] = None
+            self.__jump = 0
+            self._initialized = True
+            super().__init__()
 
     def __create_session(
         self, cnf: LPSNConf, /

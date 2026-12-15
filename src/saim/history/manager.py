@@ -37,24 +37,30 @@ class HistoryManager:
         "_ca_brc",
         "_ca_req",
         "_exp_days",
+        "_initialized",
         "_start",
     )
     __instance: Self | None = None
-
-    def __init__(self, version: str, limit: int = 1_000, /) -> None:
-        self._exp_days = 60
-        self.__version = version
-        self._ca_brc = create_brc_con(self.version)
-        self._ca_req: dict[str, tuple[str, str, str]] = {}
-        self.__limit = limit
-        self._start = datetime.now()
-        super().__init__()
+    _initialized: bool
 
     def __new__(cls, *_args: str | int) -> Self:
         if cls.__instance is not None:
             return cls.__instance
-        cls.__instance = super().__new__(cls)
-        return cls.__instance
+        self = super().__new__(cls)
+        self._initialized = False
+        cls.__instance = self
+        return self
+
+    def __init__(self, version: str, limit: int = 1_000, /) -> None:
+        if not self._initialized:
+            self._exp_days = 60
+            self.__version = version
+            self._ca_brc = create_brc_con(self.version)
+            self._ca_req: dict[str, tuple[str, str, str]] = {}
+            self.__limit = limit
+            self._start = datetime.now()
+            self._initialized = True
+            super().__init__()
 
     @property
     def version(self) -> str:
