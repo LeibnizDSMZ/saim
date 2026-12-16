@@ -46,10 +46,9 @@ class HistoryManager:
     def __new__(cls, *_args: str | int) -> Self:
         if cls.__instance is not None:
             return cls.__instance
-        self = super().__new__(cls)
-        self._initialized = False
-        cls.__instance = self
-        return self
+        cls.__instance = super().__new__(cls)
+        cls.__instance._initialized = False
+        return cls.__instance
 
     def __init__(self, version: str, limit: int = 1_000, /) -> None:
         if not self._initialized:

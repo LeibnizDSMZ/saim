@@ -63,10 +63,9 @@ class AcronymManager:
     def __new__(cls, *_args: int | str) -> Self:
         if cls.__instance is not None:
             return cls.__instance
-        self = super().__new__(cls)
-        self._initialized = False
-        cls.__instance = self
-        return self
+        cls.__instance = super().__new__(cls)
+        cls.__instance._initialized = False
+        return cls.__instance
 
     def __init__(
         self,

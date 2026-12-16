@@ -147,10 +147,9 @@ class TaxonManager:
     def __new__(cls, *_args: Path | LPSNConf) -> Self:
         if cls.__instance is not None:
             return cls.__instance
-        self = super().__new__(cls)
-        self._initialized = False
-        cls.__instance = self
-        return self
+        cls.__instance = super().__new__(cls)
+        cls.__instance._initialized = False
+        return cls.__instance
 
     def __init__(self, work_dir: Path, lpsn_conf: LPSNConf, /) -> None:
         if not self._initialized:
