@@ -81,13 +81,13 @@ def ch_opt_date(to_ch: Any, /) -> bool:
     return to_ch is None or isinstance(to_ch, datetime.date)
 
 
-_PATTERN_FLOAT: Final[str] = r"^\s*[-+]?(\d+(?:\.\d+))?\s*$"
+_PATTERN_FLOAT: Final[str] = r"^\s*[-+]?(\d+(?:\.\d+)?)\s*$"
 _FLOAT_RE: Final[re.Pattern[str]] = re.compile(_PATTERN_FLOAT)
 
 
 def ch_str_float(num: str, lim: float, msg: str, /) -> None:
     mat = _FLOAT_RE.match(num)
-    if mat is None or not isinstance(mat.group(1), str) or float(num) > lim:
+    if mat is None or not isinstance(mat.group(1), str) or abs(float(num)) > lim:
         raise ValueError(f"{msg} malformed - {num}")
 
 
